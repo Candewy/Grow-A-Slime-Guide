@@ -87,7 +87,7 @@ img.pic{width:48px;height:43px;object-fit:cover;border-radius:8px;vertical-align
 
 <style>
 .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}
-.togs{display:flex;flex-wrap:wrap;column-gap:20px}.tog{display:flex;gap:8px;align-items:center;margin:8px 0}.head{display:flex;gap:10px;align-items:center}.amt{margin-left:auto;white-space:nowrap}
+.lab{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--muted)}.togs{display:flex;flex-wrap:wrap;column-gap:20px}.tog{display:flex;gap:8px;align-items:center;margin:8px 0}.head{display:flex;gap:10px;align-items:center}.amt{margin-left:auto;white-space:nowrap}
 .row{display:flex;gap:10px;align-items:center;justify-content:space-between}
 .side{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px;white-space:nowrap}.mini{font-size:12px;padding:2px 8px}
 summary{cursor:pointer}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
@@ -101,9 +101,9 @@ summary{cursor:pointer}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 #cmpPick{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}#cmpPick select{width:100%}.wx{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.wx button{font-size:12px;padding:3px 6px}
 </style>
 <section id="mine" hidden>
-<div class="filters"><button id="addBtn">+ Add slime</button></div>
+<div class="filters"><button id="addBtn">+ Add slime</button><label class="lab">Sort by<select id="ownSort"><option value="">Order added</option><option value="high">Most dew first</option><option value="low">Least dew first</option></select></label><label class="lab">Day/night boost (+20%)<select class="boost"><option value="">Off</option><option value="day">Day boost: Dendro, Pyro</option><option value="night">Night boost: Electro, Cryo</option><option value="both">Show both day and night</option></select></label></div>
 <div class="togs"><label class="tog"><input id="ownHypo" type="checkbox">Allow hypothetical mutations</label><label class="tog"><input id="showTips" type="checkbox">Show "Level these first"</label></div>
-<p class="note">Saved in this browser only. Only the 12 slimes placed on your ranch count. Totals are in thousands of dewdrops per hour, before collect bonuses. * marks a mutation the slime cannot naturally get.</p>
+<p class="note">Saved in this browser only. Only the 12 slimes placed on your ranch count. Totals are in thousands of dewdrops per hour. The day/night boost adds +20% when you choose it; co-op and Overflow are not counted. * marks a mutation the slime cannot naturally get.</p>
 <div id="ownSum"></div><div id="ownList"></div>
 </section>
 <section id="weather" hidden>
@@ -112,13 +112,14 @@ summary{cursor:pointer}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 <div class="scroll"><table><thead><tr><th>Slime</th><th class="n">Gain per hour</th><th class="n">New per hour</th></tr></thead><tbody id="wxRows"></tbody></table></div>
 </section>
 <section id="compare" hidden>
+<div class="filters"><label class="lab">Day/night boost (+20%)<select class="boost"><option value="">Off</option><option value="day">Day boost: Dendro, Pyro</option><option value="night">Night boost: Electro, Cryo</option><option value="both">Show both day and night</option></select></label></div>
 <label class="tog"><input id="cmpHypo" type="checkbox">Allow hypothetical mutations</label>
 <div id="cmpPick"></div><div class="scroll"><table id="cmpT"></table></div>
 <p class="note">Thousands of dewdrops, no stickers or IVs. Storage times include your Slime Storage rank. * marks a mutation the slime cannot naturally get; only the best 3 count.</p>
 </section>
 <section id="storage" hidden>
-<div class="filters"><label>Slime Storage rank (0–8) <input id="rank" type="number" min="0" max="8" style="width:80px;flex:none"></label><button id="stAll">All collected now</button></div>
-<p class="note">Only slimes placed on your ranch are shown. Full store amounts are in thousands of dewdrops, before collect bonuses. Set Cozy and Reservoir on the My slimes tab. The page can't send reminders.</p>
+<div class="filters"><label>Slime Storage rank (0–8) <input id="rank" type="number" min="0" max="8" style="width:80px;flex:none"></label><button id="stAll">All collected now</button><label class="lab">Day/night boost (+20%)<select class="boost"><option value="">Off</option><option value="day">Day boost: Dendro, Pyro</option><option value="night">Night boost: Electro, Cryo</option><option value="both">Show both day and night</option></select></label></div>
+<p class="note">Only slimes placed on your ranch are shown. Full store amounts are in thousands of dewdrops, including the day/night boost you choose, without co-op or Overflow. Set Cozy and Reservoir on the My slimes tab. The page can't send reminders.</p>
 <div id="stRows"></div>
 </section>
 
@@ -160,7 +161,7 @@ const MUT={Wet:[.5,'Rain'],Windswept:[.6,'Breeze'],Frosted:[.8,'Snow'],Starlit:[
 const WEATHER=['Wet','Windswept','Frosted','Shocked','Starlit'];
 const S=DATA.map((d,i)=>({id:i,name:d[0],r:RAR.indexOf(d[1]),el:d[2],can:WEATHER.filter((m,j)=>d[3][j]==='1'),img:d[4]}));
 const DEF={level:1,size:1,variant:'0',mode:'none',picks:[],sunny:0,vigor:0,fresh:0,half:false,day:'',coop:0,over:false};
-let st={...DEF,tab:'earnings',tier:'best',mine:null,tlv:1,zmut:'best',zsize:'',zvar:'',sub:'sizes',own:[],wx:'Rain',wxWho:'all',rank:0,ownHypo:false,showTips:false,cmpHypo:false,cmp:["Ethereal Slime","Robotic Slime","Coral Slime"].map(n=>({s:S.findIndex(x=>x.name===n),size:1,variant:0,best:1}))},sel=null;
+let st={...DEF,tab:'earnings',tier:'best',mine:null,tlv:1,zmut:'best',zsize:'',zvar:'',sub:'sizes',own:[],wx:'Rain',wxWho:'all',rank:0,ownHypo:false,showTips:false,ownSort:'',boost:'',cmpHypo:false,cmp:["Ethereal Slime","Robotic Slime","Coral Slime"].map(n=>({s:S.findIndex(x=>x.name===n),size:1,variant:0,best:1}))},sel=null;
 const $=id=>document.getElementById(id);
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 const fmt=n=>(Math.round(n*10)/10).toLocaleString('en-US');
@@ -279,7 +280,7 @@ function boot(saved){
   S.forEach(s=>{try{const bin=atob(s.img.split(',')[1]);s.img=URL.createObjectURL(new Blob([Uint8Array.from(bin,c=>c.charCodeAt(0))],{type:'image/jpeg'}))}catch(e){}});
   try{st={...st,...JSON.parse(localStorage.getItem('slimeGuide')||'{}')}}catch(e){}
   st.sub='sizes';
-  if(saved&&saved.st)st=saved.st;
+  if(saved&&saved.st)st={...st,...saved.st};
   st.coop=Math.round(clamp(st.coop,30)/10)*10;
   st.over=!!+st.over;
   st.rank=Math.min(8,Math.max(0,Math.round(+st.rank||0)));
@@ -339,7 +340,8 @@ const fuse=m=>m.includes('Wet')&&m.includes('Frosted')?[...m.filter(x=>x!=='Wet'
 const split=m=>m.flatMap(x=>x==='Frozen'?['Wet','Frosted']:[x]);
 const eff=o=>o.any||st.ownHypo?o.muts:fuse(split(o.muts).filter(m=>S[o.s].can.includes(m)));
 const starred=(o,list)=>list.map(n=>natural(S[o.s],n)?n:n+'*').join(', ');
-const rate=o=>{const s=S[o.s];return BASE[s.r]*SIZES[o.size][1]*(1+mutSum(eff(o))+o.variant)*(1+.05*(o.level-1)+.03*o.sunny+.005*o.vigor)};
+const boost=s=>['mine','storage','compare'].includes(st.tab)&&TIME_EL[st.boost]?.includes(s.el)?1.2:1;
+const rate=o=>{const s=S[o.s];return boost(s)*BASE[s.r]*SIZES[o.size][1]*(1+mutSum(eff(o))+o.variant)*(1+.05*(o.level-1)+.03*o.sunny+.005*o.vigor)};
 const hours=(o,r=HOURS[S[o.s].r])=>Math.min(24,r*(1+.125*st.rank+.01*o.reservoir+Math.min(1,.08*o.cozy)));
 const fresh=(s=0,o={})=>({uid:Date.now()+''+Math.floor(Math.random()*1e4),s,size:1,variant:0,level:1,muts:[],sunny:0,vigor:0,fresh:0,cozy:0,reservoir:0,last:null,...o});
 const full=o=>`${o.variant?VARS.find(v=>v[0]===o.variant)[1]+' ':''}${SIZES[o.size][0]} ${S[o.s].name}`;
@@ -377,7 +379,9 @@ function swapIdea(){
 }
 function drawOwn(){
   const a=document.activeElement,keep=a&&a.closest('#mine')&&(a.dataset.own||a.dataset.step)?`[${a.dataset.own?'data-own':'data-step'}="${a.dataset.own||a.dataset.step}"][data-k="${a.dataset.k}"]${a.dataset.d?`[data-d="${a.dataset.d}"]`:''}`:null;
-  const on=placed(),stored=st.own.filter(o=>!o.on),total=on.reduce((t,o)=>t+rate(o),0),swap=swapIdea();
+  const by=l=>st.ownSort?[...l].sort((a,b)=>(st.ownSort==='high'?-1:1)*(rate(a)-rate(b))):l;
+  const on=by(placed()),stored=by(st.own.filter(o=>!o.on)),total=on.reduce((t,o)=>t+rate(o),0),swap=swapIdea();
+  $('ownSort').value=st.ownSort||'';
   const up=on.filter(o=>o.level<30).map(o=>({o,g:rate({...o,level:o.level+1})-rate(o)})).sort((a,b)=>b.g-a.g).slice(0,3);
   $('ownHypo').checked=st.ownHypo;$('showTips').checked=st.showTips;
   $('ownSum').innerHTML=`<h2>Total: ${fmt(total)} thousand per hour</h2>
@@ -430,6 +434,7 @@ function drawStorage(){
   $('stAll').hidden=!placed().length;
 }
 function drawExtra(){
+  document.querySelectorAll('.boost').forEach(e=>e.value=st.boost||'');
   if(st.tab==='mine')drawOwn();
   if(st.tab==='weather')drawWeather();
   if(st.tab==='compare')drawCompare();
@@ -439,6 +444,8 @@ document.addEventListener('change',e=>{
   const d=e.target.dataset,v=e.target.value;
   if(d.own){const o=st.own.find(x=>x.uid===d.own);o[d.k]=d.k==='size'||d.k==='variant'?+v:num(v,LIM[d.k][1],LIM[d.k][0]);draw()}
   else if(d.c!==undefined){st.cmp[d.c][d.k]=+v;draw()}
+  else if(e.target.id==='ownSort'){st.ownSort=v;draw()}
+  else if(e.target.classList.contains('boost')){st.boost=v;draw()}
   else if(e.target.id==='wx'){st.wx=v;draw()}
   else if(e.target.id==='wxWho'){st.wxWho=v;draw()}
   else if(['ownHypo','cmpHypo','showTips'].includes(e.target.id)){st[e.target.id]=e.target.checked;if(e.target.id==='showTips')tipsOpen=true;draw()}
